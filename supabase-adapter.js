@@ -47,7 +47,9 @@
         return r.json();
       })
       .then(function (rows) {
-        var out = (rows || []).map(function (r) {
+        var out = (rows || []).filter(function (r) {
+          return !(r.data && r.data._deleted); /* 已撤回的素材前台不显示，数据仍保留在云端 */
+        }).map(function (r) {
           var d = r.data || {};
           d._id = r.id;
           return d;
@@ -106,12 +108,31 @@
       });
   }
 
-  /* ---------- /api/records/:rid : DELETE 删除记录 ---------- */
+  /* ---------- /api/records/:rid : DELETE 撤回记录（软删除，数据保留） ---------- */
   function deleteRecord(rid) {
-    return sb("/rest/v1/records?id=eq." + encodeURIComponent(rid), { method: "DELETE" })
+    var who = myName();
+    return sb("/rest/v1/records?select=data&id=eq." + encodeURIComponent(rid))
       .then(function (r) {
-        if (!r.ok && r.status !== 204) throw new Error("删除失败 HTTP " + r.status);
-        return jres({ ok: true });
+        if (!r.ok) throw new Error("读取记录失败 HTTP " + r.status);
+        return r.json();
+      })
+      .then(function (rows) {
+        var d = (rows && rows[0] && rows[0].data) || {};
+        var before = JSON.stringify(d);
+        var actor = d["演员名称"] || "";
+        var proj = d["拍摄项目"] || "";
+        d._deleted = true;
+        d._deletedBy = who || "未署名";
+        d._deletedAt = new Date().toISOString();
+        return sb("/rest/v1/records?id=eq." + encodeURIComponent(rid), {
+          method: "PATCH",
+          headers: { "Prefer": "return=minimal" },
+          body: JSON.stringify({ data: d })
+        }).then(function (r2) {
+          if (!r2.ok && r2.status !== 204) throw new Error("撤回失败 HTTP " + r2.status);
+          logRow("", who || "未署名", "", "撤回素材", actor, proj + " · 前台撤回（数据保留）");
+          return jres({ ok: true });
+        });
       })
       .catch(function (e) { return jres({ error: String(e && e.message || e) }, 500); });
   }
