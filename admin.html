@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>设置 · 演员素材收集台</title>
+<style>
+  :root{
+    --bg:#f5f6fb; --card:#fff; --line:#e8eaf2; --text:#22243a; --muted:#7c8099;
+    --primary:#6b5ce7; --primary-soft:#efecff; --danger:#d0455f; --danger-soft:#fff3f6;
+    --shadow:0 6px 24px rgba(40,42,80,.07);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+    font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  body.locked{overflow:hidden}
+  .wrap{max-width:1040px;margin:0 auto;padding:24px 16px 96px}
+  h1{font-size:20px;margin:0}
+  a{color:var(--primary)}
+  .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .top .sp{flex:1}
+  .badge{background:var(--primary-soft);color:var(--primary);border-radius:20px;padding:3px 11px;font-size:12px;font-weight:600}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 20px;margin-bottom:14px}
+  .card > h2{font-size:15px;margin:0 0 3px}
+  .card > .hint{color:var(--muted);font-size:12px;margin-bottom:14px}
+  .field{margin-bottom:11px}
+  .field > label{display:block;font-size:12.5px;font-weight:600;margin-bottom:5px;color:#4d5170}
+  input[type=text],input[type=url],select,textarea{width:100%;border:1px solid var(--line);background:#fbfcff;
+    border-radius:9px;padding:8px 10px;font-size:13px;color:var(--text);outline:none;font-family:inherit;transition:.15s}
+  input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(107,92,231,.10);background:#fff}
+  textarea{min-height:64px;resize:vertical}
+  .btn{border:0;border-radius:9px;background:var(--primary);color:#fff;font-size:13px;font-weight:600;
+    padding:8px 14px;cursor:pointer;font-family:inherit}
+  .btn:hover{background:#5b4bd6}
+  .btn.ghost{background:#fff;color:var(--primary);border:1px solid #d9d2fb}
+  .btn.ghost:hover{background:var(--primary-soft)}
+  .btn.mini{padding:5px 10px;font-size:12px}
+  .btn.danger{background:#fff;color:var(--danger);border:1px solid #f3ccd5}
+  .btn.danger:hover{background:var(--danger-soft)}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+  .scene,.kcard{border:1px solid var(--line);border-radius:11px;padding:12px 13px;margin-bottom:10px;background:#fcfdff}
+  .sh,.kh{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .sh input,.kh input{flex:1;font-weight:600}
+  .plist{display:flex;flex-direction:column;gap:6px}
+  .prow{display:flex;gap:6px;align-items:center}
+  .prow input{flex:1}
+  .ico{flex:0 0 28px;height:28px;border:1px solid var(--line);background:#fff;border-radius:8px;
+    color:var(--muted);cursor:pointer;font-size:15px;line-height:1;font-family:inherit}
+  .ico:hover{color:var(--danger);border-color:#f3ccd5}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;border:1px solid var(--line);
+    background:#fff;border-radius:20px;padding:3px 10px;cursor:pointer;user-select:none}
+  .chip input{margin:0;accent-color:var(--primary)}
+  .chip.on{border-color:#cfc6fb;background:var(--primary-soft);color:var(--primary);font-weight:600}
+  .muted{color:var(--muted);font-size:12px}
+  .rowline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .tablewrap{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #f0f1f8;vertical-align:middle}
+  th{color:var(--muted);font-weight:600;font-size:11.5px;white-space:nowrap;position:sticky;top:0;background:#fff;z-index:1}
+  td input,td select{padding:5px 7px;font-size:12px}
+  td .rbtns{display:flex;gap:5px}
+  .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%) translateY(16px);background:#2b2d45;color:#fff;
+    padding:9px 18px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .savebar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.95);border-top:1px solid var(--line);
+    padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:flex-end;backdrop-filter:blur(6px);z-index:20}
+  .savebar .st{flex:1;font-size:12px;color:var(--muted)}
+  .gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(1100px 560px at 50% -8%,#ece7ff 0%,#f5f6fb 46%,#eef1fa 100%);padding:24px}
+  .gate-hidden{display:none}
+  .gate-card{width:100%;max-width:350px;background:#fff;border:1px solid var(--line);border-radius:18px;
+    box-shadow:0 18px 48px rgba(40,42,80,.13);padding:28px 26px 22px;text-align:center}
+  .gate-ico{width:44px;height:44px;border-radius:14px;background:var(--primary-soft);color:var(--primary);
+    display:flex;align-items:center;justify-content:center;margin:0 auto 13px}
+  .gate-ico svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .gate-card h2{margin:0 0 5px;font-size:17px}
+  .gate-card p{margin:0 0 16px;color:var(--muted);font-size:12.5px}
+  .gate-card input{text-align:center;font-size:15px;padding:10px 12px;
+    border:1px solid var(--line);border-radius:10px;outline:none;width:100%}
+  .gate-card input[type=password]{letter-spacing:3px}
+  .gate-card input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(107,92,231,.10);background:#fff}
+  .gate-btn{width:100%;border:0;border-radius:11px;background:var(--primary);color:#fff;font-size:14.5px;
+    font-weight:700;padding:11px;cursor:pointer;margin-top:11px;font-family:inherit}
+  .gate-btn:hover{background:#5b4bd6}
+  .gate-msg{min-height:18px;font-size:12.5px;color:var(--danger);margin-top:8px}
+  .gate.shake .gate-card{animation:gk .3s}
+  @keyframes gk{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  @media(max-width:800px){.grid2,.grid3{grid-template-columns:1fr}.wrap{padding:16px 12px 100px}}
+  .netbar{position:fixed;top:0;left:0;right:0;z-index:99999;background:#fff4d6;color:#7a5300;
+    border-bottom:1px solid #f0d089;padding:9px 14px;font-size:13px;text-align:center;
+    box-shadow:0 2px 10px rgba(0,0,0,.09)}
+  .netbar[hidden]{display:none}
+</style>
+</head>
+<body class="locked">
+<div class="netbar" id="netbar" hidden><span id="netBarText">连接中断，正在自动重连…</span></div>
+
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="gate-ico">
+      <svg viewBox="0 0 24 24"><rect x="3.5" y="10" width="17" height="10.5" rx="2.3"/><path d="M7.6 10V7.4a4.4 4.4 0 0 1 8.8 0V10"/><path d="M12 14v2.4"/></svg>
+    </div>
+    <h2>管理后台</h2>
+    <p>修改页面文字、场景项目与看板</p>
+    <input type="text" id="gateName" placeholder="你的花名，例如：小满" maxlength="20" style="text-align:center;letter-spacing:0;margin-bottom:8px">
+    <input type="password" id="gatePwd" placeholder="管理密码" maxlength="32" autocomplete="current-password">
+    <button type="button" class="gate-btn" id="gateBtn">进入</button>
+    <div class="gate-msg" id="gateMsg"></div>
+  </div>
+</div>
+
+<div class="wrap" id="app" style="display:none">
+  <div class="top">
+    <h1>设置</h1>
+    <span class="badge">仅管理员</span>
+    <span class="sp"></span>
+    <a href="index.html" target="_blank" class="btn ghost" style="text-decoration:none">打开前台 ↗</a>
+    <button class="btn ghost" id="logout">退出</button>
+  </div>
+
+  <div class="card">
+    <h2>基本</h2>
+    <div class="hint">改完点右下角「保存设置」，前台刷新后立即生效。</div>
+    <div class="field"><label>页面标题</label><input type="text" id="title" maxlength="40" placeholder="演员素材收集台"></div>
+    <div class="field"><label>页面说明（标题下的一句话）</label><textarea id="intro" maxlength="200"></textarea></div>
+  </div>
+
+  <div class="card">
+    <h2>页面文字</h2>
+    <div class="hint">前台显示的所有文字都能在这里改，不用改代码。</div>
+    <div class="grid2">
+      <div class="field">
+        <label>性别选项（用逗号隔开，第一个为默认）</label>
+        <input type="text" id="genders" placeholder="女，男">
+      </div>
+      <div class="field">
+        <label>性别显示后缀（选填，如「演员」→ 女演员）</label>
+        <input type="text" id="genderSuffix" maxlength="10" placeholder="演员">
+      </div>
+      <div class="field">
+        <label>看板计数单位（「3 位__」里的那个词）</label>
+        <input type="text" id="unitActor" maxlength="10" placeholder="演员">
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>字段名：性别</label><input type="text" id="fGender" maxlength="20"></div>
+      <div class="field"><label>字段名：演员名称</label><input type="text" id="fActor" maxlength="20"></div>
+      <div class="field"><label>字段名：场景</label><input type="text" id="fScene" maxlength="20"></div>
+      <div class="field"><label>字段名：拍摄项目</label><input type="text" id="fProject" maxlength="20"></div>
+      <div class="field"><label>字段名：图片</label><input type="text" id="fPhotos" maxlength="20"></div>
+      <div class="field"><label>字段名：链接</label><input type="text" id="fLinks" maxlength="20"></div>
+      <div class="field"><label>字段名：备注</label><input type="text" id="fNote" maxlength="20"></div>
+      <div class="field"><label>区块标题：总看板</label><input type="text" id="secStats" maxlength="20"></div>
+      <div class="field"><label>区块标题：上传素材</label><input type="text" id="secForm" maxlength="20"></div>
+      <div class="field"><label>区块标题：素材总览</label><input type="text" id="secList" maxlength="20"></div>
+      <div class="field"><label>区块标题：怎么填</label><input type="text" id="secHow" maxlength="20"></div>
+      <div class="field"><label>按钮文字：保存</label><input type="text" id="btnSubmit" maxlength="20"></div>
+      <div class="field"><label>按钮文字：加链接</label><input type="text" id="btnAddLink" maxlength="20"></div>
+      <div class="field"><label>搜索框提示</label><input type="text" id="searchPlaceholder" maxlength="120"></div>
+    </div>
+    <div class="field"><label>列表为空时的提示</label><input type="text" id="emptyList" maxlength="120"></div>
+    <details style="margin-top:4px">
+      <summary style="cursor:pointer;font-size:12.5px;color:var(--primary);font-weight:600;padding:6px 0">更多文案（提示语、占位文字、小按钮）</summary>
+      <div id="moreLabels" style="margin-top:8px"></div>
+    </details>
+    <div class="field" style="margin-top:10px">
+      <label>「怎么填」说明（每行一条，可增删行）</label>
+      <textarea id="steps" style="min-height:120px"></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>场景与拍摄项目</h2>
+    <div class="hint">前台「场景」下拉 = 这里的场景；选场景后「拍摄项目」下拉 = 该场景下的项目。项目名建议带场景前缀，便于区分。</div>
+    <div id="scenes"></div>
+    <button class="btn ghost mini" id="addScene">+ 添加场景</button>
+  </div>
+
+  <div class="card">
+    <h2>看板卡片</h2>
+    <div class="hint">每张卡片统计「拍过其中任一项目」的演员数；勾选「全套」表示必须全部项目都有记录。</div>
+    <div id="cards"></div>
+    <button class="btn ghost mini" id="addCard">+ 添加卡片</button>
+  </div>
+
+  <div class="card">
+    <h2>看板小指标</h2>
+    <div class="hint">看板下方那一行小方块，最多 6 个。</div>
+    <div id="minis"></div>
+    <button class="btn ghost mini" id="addMini">+ 添加指标</button>
+  </div>
+
+  <div class="card">
+    <h2>操作记录</h2>
+    <div class="hint">谁在什么时候上传、修改、删除了什么，都在这里。只记录本系统内的操作，最多显示最近 300 条。</div>
+    <div class="rowline" style="margin-bottom:9px">
+      <select id="auditWho" style="max-width:200px"><option value="">全部操作人</option></select>
+      <span class="muted" id="auditCount"></span>
+    </div>
+    <div id="audit" class="muted">加载中…</div>
+  </div>
+
+  <div class="card">
+    <h2>登录记录</h2>
+    <div class="hint">谁在什么时候登录过（前台录入、后台设置都算），密码输错和改花名也会留下痕迹。只记录本功能上线之后的登录，明细最多显示最近 500 条。</div>
+    <div class="rowline" style="margin-bottom:9px">
+      <button class="btn ghost mini" id="refreshLogins">刷新</button>
+      <select id="loginFilter" style="max-width:170px">
+        <option value="">全部记录</option>
+        <option value="成功">只看成功</option>
+        <option value="失败">只看失败</option>
+        <option value="前台">只看前台</option>
+        <option value="后台">只看后台</option>
+      </select>
+      <span class="muted" id="loginStat"></span>
+    </div>
+    <div class="muted" style="margin-bottom:6px">登录过的人</div>
+    <div id="loginPeople" class="chips" style="margin-bottom:10px"></div>
+    <div id="logins" class="muted">加载中…</div>
+  </div>
+
+  <div class="card">
+    <h2>已录入的素材</h2>
+    <div class="hint">改完单行点「存」即时生效；删除会连带删掉该条的图片文件。</div>
+    <div id="records" class="muted">加载中…</div>
+  </div>
+</div>
+
+<div class="savebar" id="savebar" style="display:none">
+  <span class="st" id="saveState"></span>
+  <button class="btn ghost" id="reload">放弃修改</button>
+  <button class="btn" id="save">保存设置</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="admin-adapter.js"></script>
+<script>
+(function(){
+  "use strict";
+  var cfg = null;
+  var records = [];
+  var auditItems = [];
+  var loginItems = [], loginPeople = [], loginTotal = 0, loginFails = 0;
+
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, txt){
+    var n=document.createElement(tag);
+    if(cls) n.className=cls;
+    if(txt!=null) n.textContent=txt;
+    return n;
+  }
+  function toast(msg){
+    var t=$("toast"); t.textContent=msg; t.className="toast show";
+    setTimeout(function(){ t.className="toast"; },2200);
+  }
+  var NET_BAD = false;
+  function netBar(on, text){
+    var b=$("netbar"); if(!b) return;
+    NET_BAD=!!on; b.hidden=!on;
+    var t=$("netBarText"); if(t && text) t.textContent=text;
+  }
+  function api(url, opt){
+    opt = opt || {};
+    opt.credentials = "same-origin";
+    if(opt.body && typeof opt.body !== "string"){
+      opt.headers = {"Content-Type":"application/json"};
+      opt.body = JSON.stringify(opt.body);
+    }
+    var task = function(){
+      return fetch(url, opt).then(function(r){
+        return r.json().catch(function(){ return {}; }).then(function(j){
+          if(!r.ok){ var er = new Error((j && j.error) || ("HTTP "+r.status)); er.status = r.status; throw er; }
+          return j;
+        });
+      });
+    };
+    return withRetry(task, 3, function(n){ netBar(true, "连接中断，正在自动重连 "+n+"/2…"); })
+      .then(function(j){ netBar(false); return j; })
+      .catch(function(err){
+        if(retryableErr(err)) netBar(true, "暂时连不上服务，正在自动重连…（改动不会丢）");
+        throw err;
+      });
+  }
+  /* 服务恢复后自动重新载入后台数据 */
+  setInterval(function(){
+    if(!NET_BAD) return;
+    fetch("/healthz", { credentials:"same-origin", cache:"no-store" })
+      .then(function(r){
+        if(!r.ok) return;
+        netBar(false);
+        try{ if($("app") && $("app").style.display !== "none") loadAll(); }catch(e){}
+      }).catch(function(){});
+  }, 3000);
+  /* 断线自动重试：服务恢复后保存自动完成，改动不会丢 */
+  function retryableErr(err){
+    if(err && typeof err.status === "number") return err.status >= 500 || err.status === 0;
+    var m = String((err && err.message) || "");
+    return /fetch|network|load|timeout|abort|502|503|504|HTTP 5/i.test(m) || !m;
+  }
+  function withRetry(task, max, onWait){
+    max = max || 6;
+    var gaps = [1200, 2000, 3000, 4000, 5000, 6000];
+    function run(i){
+      return Promise.resolve().then(task).catch(function(err){
+        if(i >= max-1 || !retryableErr(err)) throw err;
+        if(onWait) onWait(i+1, max-1);
+        return new Promise(function(rs){ setTimeout(rs, gaps[Math.min(i, gaps.length-1)]); })
+          .then(function(){ return run(i+1); });
+      });
+    }
+    return run(0);
+  }
+
+  /* ---------- 登录 ---------- */
+  function gateFail(msg){
+    $("gateMsg").textContent = msg;
+    var g=$("gate"); g.className="gate shake";
+    setTimeout(function(){ if(g.className==="gate shake") g.className="gate"; },320);
+    var i=$("gatePwd"); if(i){ i.value=""; i.focus(); }
+  }
+  function doLogin(){
+    var name=String($("gateName").value||"").trim();
+    if(!name){ gateFail("请先填写你的花名"); $("gateName").focus(); return; }
+    var pwd=String($("gatePwd").value||"").trim();
+    if(!pwd){ gateFail("请先输入管理密码"); $("gatePwd").focus(); return; }
+    var btn=$("gateBtn"); btn.disabled=true;
+    api("/api/admin/login", { method:"POST", body:{ password:pwd, name:name } })
+      .then(function(){
+        try{ localStorage.setItem("actor_admin_name_v1", name); }catch(e){}
+        $("gate").className="gate gate-hidden"; document.body.classList.remove("locked"); loadAll();
+      })
+      .catch(function(err){ gateFail(err.message==="密码不对" ? "密码不对，请再试一次" : "登录失败，请重试"); })
+      .then(function(){ btn.disabled=false; });
+  }
+  $("gateBtn").addEventListener("click", doLogin);
+  ["gatePwd","gateName"].forEach(function(id){
+    $(id).addEventListener("keydown", function(e){
+      if(e.key==="Enter"){ e.preventDefault(); doLogin(); }
+    });
+  });
+  try{ var _sn=localStorage.getItem("actor_admin_name_v1"); if(_sn) $("gateName").value=_sn; }catch(e){}
+  /* 从首页点「设置」进来时，自动带上已登录的花名，省得再填一次 */
+  (function prefillName(){
+    fetch("/api/session", { credentials:"same-origin" })
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        var n = (j && j.name) ? String(j.name) : "";
+        if(n && $("gateName")) $("gateName").value = n;
+        if($("gatePwd")) $("gatePwd").focus();
+      })
+      .catch(function(){});
+  })();
+
+  /* ---------- 载入 ---------- */
+  function loadAll(){
+    $("app").style.display="";
+    $("savebar").style.display="";
+    Promise.all([
+      api("/api/admin/settings").then(function(j){ cfg=j.settings; }),
+      api("/api/admin/records").then(function(j){ records=j.records||[]; }).catch(function(){ records=[]; }),
+      api("/api/admin/audit").then(function(j){ auditItems=j.items||[]; }).catch(function(){ auditItems=[]; }),
+      api("/api/admin/logins").then(function(j){
+        loginItems=j.items||[]; loginPeople=j.people||[];
+        loginTotal=j.total||0; loginFails=j.fails||0;
+      }).catch(function(){ loginItems=[]; loginPeople=[]; })
+    ]).then(function(){
+      fillLabels();
+      renderScenes();
+      renderCards();
+      renderMinis();
+      renderRecords();
+      renderAudit();
+      renderLogins();
+      $("saveState").textContent = "";
+    }).catch(function(err){
+      toast("加载失败："+err.message);
+    });
+  }
+
+  function allProjectNames(){
+    var out=[];
+    (cfg.scenes||[]).forEach(function(sc){
+      (sc.projects||[]).forEach(function(p){ if(out.indexOf(p)<0) out.push(p); });
+    });
+    return out;
+  }
+
+  /* ---------- 文字 ---------- */
+  var LABEL_IDS = ["genderSuffix","unitActor","fGender","fActor","fScene","fProject","fPhotos","fLinks","fNote",
+                   "secStats","secForm","secList","secHow","btnSubmit","btnAddLink",
+                   "searchPlaceholder","emptyList"];
+  var MORE_LABELS = [
+    ["badge","右上角徽标"],
+    ["hintStats","总看板右侧说明"],
+    ["hintForm","上传素材右侧说明"],
+    ["tipForm","上传区紫色提示（整段）",1],
+    ["dropBig","图片区大标题"],
+    ["dropSmall","图片区小字说明"],
+    ["linkPlaceholder","链接输入框提示"],
+    ["btnBatch","批量粘贴按钮"],
+    ["batchPlaceholder","批量粘贴框提示"],
+    ["btnBatchOk","提取按钮"],
+    ["btnBatchCancel","收起按钮"],
+    ["notePlaceholder","备注输入框提示"],
+    ["hintList","素材总览右侧说明"],
+    ["ruleHow","怎么填底部说明",1],
+    ["footTail","页脚后半句"]
+  ];
+  function fillLabels(){
+    $("title").value = cfg.title || "";
+    $("intro").value = cfg.intro || "";
+    var lb = cfg.labels || {};
+    $("genders").value = (lb.genders||[]).join("，");
+    LABEL_IDS.forEach(function(k){ var n=$(k); if(n) n.value = lb[k] || ""; });
+    var box=$("moreLabels");
+    if(box && !box.getAttribute("data-built")){
+      box.innerHTML="";
+      MORE_LABELS.forEach(function(d){
+        var f=el("div","field");
+        f.appendChild(el("label","",d[1]));
+        var inp=document.createElement(d[2] ? "textarea" : "input");
+        if(!d[2]){ inp.type="text"; inp.maxLength=300; } else { inp.style.minHeight="56px"; }
+        inp.id="lb_"+d[0];
+        f.appendChild(inp); box.appendChild(f);
+      });
+      box.setAttribute("data-built","1");
+    }
+    MORE_LABELS.forEach(function(d){ var n=$("lb_"+d[0]); if(n) n.value = lb[d[0]] || ""; });
+    $("steps").value = (lb.steps||[]).join("\n");
+  }
+
+  /* ---------- 场景 ---------- */
+  function renderScenes(){
+    var box=$("scenes"); box.innerHTML="";
+    (cfg.scenes||[]).forEach(function(sc, si){
+      var wrap=el("div","scene");
+      var head=el("div","sh");
+      var nameIn=document.createElement("input");
+      nameIn.type="text"; nameIn.value=sc.name||""; nameIn.maxLength=30;
+      nameIn.placeholder="场景名称，例如：美容院";
+      nameIn.oninput=function(){ sc.name=nameIn.value; };
+      var del=el("button","ico","×"); del.type="button"; del.title="删除场景";
+      del.onclick=function(){
+        if(!window.confirm("删除场景「"+(sc.name||"")+"」？该场景下的项目也会一起移除（已录入的记录不受影响）。")) return;
+        cfg.scenes.splice(si,1);
+        renderScenes(); renderCards(); renderMinis();
+      };
+      head.appendChild(nameIn); head.appendChild(del); wrap.appendChild(head);
+
+      var plist=el("div","plist");
+      (sc.projects||[]).forEach(function(p, pi){
+        var row=el("div","prow");
+        var inp=document.createElement("input");
+        inp.type="text"; inp.value=p; inp.maxLength=60;
+        inp.placeholder="拍摄项目，例如：美容院·好皮肤";
+        inp.oninput=function(){ sc.projects[pi]=inp.value; };
+        var rm=el("button","ico","×"); rm.type="button"; rm.title="删除项目";
+        rm.onclick=function(){ sc.projects.splice(pi,1); renderScenes(); renderCards(); renderMinis(); };
+        row.appendChild(inp); row.appendChild(rm); plist.appendChild(row);
+      });
+      wrap.appendChild(plist);
+
+      var add=el("button","btn ghost mini","+ 加一个项目");
+      add.type="button"; add.style.marginTop="8px";
+      add.onclick=function(){ sc.projects=sc.projects||[]; sc.projects.push(""); renderScenes(); };
+      wrap.appendChild(add);
+      box.appendChild(wrap);
+    });
+  }
+
+  /* ---------- 看板卡片 ---------- */
+  function renderCards(){
+    var box=$("cards"); box.innerHTML="";
+    var projects = allProjectNames();
+    (cfg.cards||[]).forEach(function(c, ci){
+      var wrap=el("div","kcard");
+      var head=el("div","kh");
+      var nameIn=document.createElement("input");
+      nameIn.type="text"; nameIn.value=c.name||""; nameIn.maxLength=20;
+      nameIn.placeholder="卡片名称，例如：美容院拍过";
+      nameIn.oninput=function(){ c.name=nameIn.value; };
+      var del=el("button","ico","×"); del.type="button"; del.title="删除卡片";
+      del.onclick=function(){ cfg.cards.splice(ci,1); renderCards(); };
+      head.appendChild(nameIn); head.appendChild(del); wrap.appendChild(head);
+
+      var subIn=document.createElement("input");
+      subIn.type="text"; subIn.value=c.sub||""; subIn.maxLength=60;
+      subIn.placeholder="卡片下方小字说明（选填）";
+      subIn.oninput=function(){ c.sub=subIn.value; };
+      wrap.appendChild(subIn);
+
+      var allLab=el("label","chip"+(c.all?" on":""));
+      var allCk=document.createElement("input"); allCk.type="checkbox"; allCk.checked=!!c.all;
+      allCk.onchange=function(){
+        c.all=allCk.checked;
+        if(c.all) allLab.className="chip on"; else allLab.className="chip";
+        chipsBox.style.display = c.all ? "none" : "";
+      };
+      allLab.appendChild(allCk);
+      allLab.appendChild(document.createTextNode("全套（要求全部项目都有记录）"));
+      var allWrap=el("div","chips"); allWrap.appendChild(allLab); wrap.appendChild(allWrap);
+
+      var chipsBox=el("div","chips");
+      chipsBox.style.display = c.all ? "none" : "";
+      c.projects = c.projects || [];
+      projects.forEach(function(p){
+        var on = c.projects.indexOf(p)>=0;
+        var chip=el("label","chip"+(on?" on":""));
+        var ck=document.createElement("input"); ck.type="checkbox"; ck.checked=on;
+        ck.onchange=function(){
+          var idx=c.projects.indexOf(p);
+          if(ck.checked){ if(idx<0) c.projects.push(p); }
+          else if(idx>=0){ c.projects.splice(idx,1); }
+          chip.className = ck.checked ? "chip on" : "chip";
+        };
+        chip.appendChild(ck);
+        chip.appendChild(document.createTextNode(p));
+        chipsBox.appendChild(chip);
+      });
+      if(!projects.length) chipsBox.appendChild(el("span","muted","请先在上面添加场景和拍摄项目"));
+      wrap.appendChild(chipsBox);
+      box.appendChild(wrap);
+    });
+  }
+
+  /* ---------- 小指标 ---------- */
+  function renderMinis(){
+    var box=$("minis"); box.innerHTML="";
+    var projects = allProjectNames();
+    (cfg.minis||[]).forEach(function(m, mi){
+      var wrap=el("div","kcard");
+      var head=el("div","kh");
+      var nameIn=document.createElement("input");
+      nameIn.type="text"; nameIn.value=m.name||""; nameIn.maxLength=16;
+      nameIn.placeholder="指标名称，例如：演员总数";
+      nameIn.oninput=function(){ m.name=nameIn.value; };
+      var del=el("button","ico","×"); del.type="button"; del.title="删除指标";
+      del.onclick=function(){ cfg.minis.splice(mi,1); renderMinis(); };
+      head.appendChild(nameIn); head.appendChild(del); wrap.appendChild(head);
+
+      var line=el("div","rowline");
+      var kindSel=document.createElement("select");
+      kindSel.style.maxWidth="150px";
+      kindSel.appendChild(new Option("全部演员","all"));
+      kindSel.appendChild(new Option("按性别","gender"));
+      kindSel.appendChild(new Option("按拍摄项目","project"));
+      var valSel=document.createElement("select");
+      valSel.style.maxWidth="240px";
+
+      var t=String(m.type||"all");
+      var kind = t==="all" ? "all" : (t.indexOf("gender:")===0 ? "gender" : "project");
+      kindSel.value = kind;
+
+      function fillVals(){
+        valSel.innerHTML="";
+        if(kindSel.value==="all"){ valSel.style.display="none"; m.type="all"; return; }
+        valSel.style.display="";
+        if(kindSel.value==="gender"){
+          var gl=(cfg.labels&&cfg.labels.genders)||["女","男"];
+          gl.forEach(function(g){ valSel.appendChild(new Option(g, "gender:"+g)); });
+          var cur=t.indexOf("gender:")===0 ? t : "gender:"+(gl[0]||"女");
+          valSel.value = cur;
+        } else {
+          projects.forEach(function(p){ valSel.appendChild(new Option(p, "project:"+p)); });
+          var cur2=t.indexOf("project:")===0 ? t : "project:"+(projects[0]||"");
+          valSel.value = cur2;
+        }
+        m.type = valSel.value || "all";
+      }
+      kindSel.onchange=fillVals;
+      valSel.onchange=function(){ m.type = valSel.value; };
+      fillVals();
+
+      line.appendChild(kindSel); line.appendChild(valSel);
+      wrap.appendChild(line);
+      box.appendChild(wrap);
+    });
+  }
+
+  /* ---------- 素材列表 ---------- */
+  function renderRecords(){
+    var box=$("records");
+    if(!records.length){ box.className="muted"; box.textContent="还没有素材记录。"; return; }
+    box.className="";
+    box.innerHTML="";
+    var projects = allProjectNames();
+    var scenes = (cfg.scenes||[]).map(function(s){ return s.name; });
+    var genders = (cfg.labels&&cfg.labels.genders)||["女","男"];
+
+    var wrapEl=el("div","tablewrap");
+    var table=document.createElement("table");
+    var thead=document.createElement("thead");
+    var hr=document.createElement("tr");
+    ["演员","性别","场景","拍摄项目","备注","链接","录入人","时间","操作"].forEach(function(t){
+      hr.appendChild(el("th","",t));
+    });
+    thead.appendChild(hr); table.appendChild(thead);
+
+    var tbody=document.createElement("tbody");
+    records.forEach(function(r){
+      var tr=document.createElement("tr");
+      var tdA=document.createElement("td");
+      var ia=document.createElement("input"); ia.type="text"; ia.value=r["演员名称"]||""; ia.style.minWidth="90px";
+      tdA.appendChild(ia); tr.appendChild(tdA);
+
+      var tdG=document.createElement("td");
+      var sg=document.createElement("select");
+      genders.forEach(function(g){ sg.appendChild(new Option(g,g)); });
+      if(genders.indexOf(r["性别"])<0 && r["性别"]) sg.appendChild(new Option(r["性别"],r["性别"]));
+      sg.value=r["性别"]||genders[0]||"";
+      tdG.appendChild(sg); tr.appendChild(tdG);
+
+      var tdS=document.createElement("td");
+      var ss=document.createElement("select");
+      scenes.forEach(function(s){ ss.appendChild(new Option(s,s)); });
+      if(scenes.indexOf(r["场景"])<0 && r["场景"]) ss.appendChild(new Option(r["场景"],r["场景"]));
+      ss.value=r["场景"]||scenes[0]||"";
+      tdS.appendChild(ss); tr.appendChild(tdS);
+
+      var tdP=document.createElement("td");
+      var sp=document.createElement("select");
+      sp.style.minWidth="150px";
+      projects.forEach(function(p){ sp.appendChild(new Option(p,p)); });
+      if(projects.indexOf(r["拍摄项目"])<0 && r["拍摄项目"]) sp.appendChild(new Option(r["拍摄项目"],r["拍摄项目"]));
+      sp.value=r["拍摄项目"]||projects[0]||"";
+      tdP.appendChild(sp); tr.appendChild(tdP);
+
+      var tdN=document.createElement("td");
+      var inn=document.createElement("input"); inn.type="text"; inn.value=r["备注"]||""; inn.style.minWidth="110px";
+      tdN.appendChild(inn); tr.appendChild(tdN);
+
+      var tdL=document.createElement("td");
+      var it=document.createElement("input"); it.type="text"; it.value=String(r["链接"]||"").replace(/\n/g," | "); it.style.minWidth="150px";
+      tdL.appendChild(it); tr.appendChild(tdL);
+
+      var tdO=document.createElement("td");
+      tdO.className="muted";
+      tdO.textContent=r["录入人"]||"—";
+      tr.appendChild(tdO);
+
+      var tdT=document.createElement("td");
+      tdT.className="muted";
+      tdT.textContent=String(r["提交时间"]||"").slice(0,10);
+      tr.appendChild(tdT);
+
+      var tdX=document.createElement("td");
+      var bs=el("div","rbtns");
+      var saveB=el("button","btn mini","存"); saveB.type="button";
+      saveB.onclick=function(){
+        saveB.disabled=true;
+        api("/api/admin/records/"+encodeURIComponent(r._id), {
+          method:"PATCH",
+          body:{
+            actor:ia.value, scene:ss.value, project:sp.value,
+            note:inn.value,
+            links:it.value.split("|").map(function(x){ return x.trim(); }).filter(Boolean)
+          }
+        }).then(function(){
+          toast("已保存");
+          r["演员名称"]=ia.value; r["场景"]=ss.value; r["拍摄项目"]=sp.value;
+          r["备注"]=inn.value; r["链接"]=it.value.split("|").map(function(x){return x.trim();}).filter(Boolean).join("\n");
+          refreshAudit();
+        }).catch(function(err){ toast("保存失败："+err.message); })
+          .then(function(){ saveB.disabled=false; });
+      };
+      var delB=el("button","btn danger mini","删"); delB.type="button";
+      delB.onclick=function(){
+        if(!window.confirm("删除「"+(r["演员名称"]||"")+"」的这条素材？图片会一起删掉。")) return;
+        api("/api/admin/records/"+encodeURIComponent(r._id), { method:"DELETE" })
+          .then(function(){ toast("已删除"); records=records.filter(function(x){ return x._id!==r._id; }); renderRecords(); refreshAudit(); })
+          .catch(function(err){ toast("删除失败："+err.message); });
+      };
+      bs.appendChild(saveB); bs.appendChild(delB);
+      tdX.appendChild(bs); tr.appendChild(tdX);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrapEl.appendChild(table);
+    box.appendChild(wrapEl);
+  }
+
+  /* ---------- 操作记录 ---------- */
+  function refreshAudit(){
+    api("/api/admin/audit").then(function(j){ auditItems=j.items||[]; renderAudit(); })
+      .catch(function(){});
+  }
+
+  function renderAudit(){
+    var box=$("audit"), whoSel=$("auditWho");
+    if(!whoSel || !box) return;
+    var who = whoSel.value;
+    var cur = whoSel.value;
+    var names=[];
+    auditItems.forEach(function(a){ if(a.name && names.indexOf(a.name)<0) names.push(a.name); });
+    whoSel.innerHTML="";
+    whoSel.appendChild(new Option("全部操作人",""));
+    names.forEach(function(n){ whoSel.appendChild(new Option(n,n)); });
+    whoSel.value = names.indexOf(cur)>=0 ? cur : "";
+
+    var list = auditItems.filter(function(a){ return !whoSel.value || a.name===whoSel.value; });
+    $("auditCount").textContent = "共 " + list.length + " 条";
+    if(!list.length){
+      box.className="muted";
+      box.textContent = auditItems.length ? "该操作人暂无记录。" : "还没有操作记录。";
+      return;
+    }
+    box.className="";
+    box.innerHTML="";
+    var wrapEl=el("div","tablewrap");
+    wrapEl.style.maxHeight="420px";
+    var table=document.createElement("table");
+    var thead=document.createElement("thead");
+    var hr=document.createElement("tr");
+    ["时间","花名","动作","对象","详情"].forEach(function(t){ hr.appendChild(el("th","",t)); });
+    thead.appendChild(hr); table.appendChild(thead);
+    var tb=document.createElement("tbody");
+    list.forEach(function(a){
+      var tr=document.createElement("tr");
+      var t=String(a.ts||"").replace("T"," ").slice(0,16);
+      var tdT=el("td","muted",t); tdT.style.whiteSpace="nowrap";
+      tr.appendChild(tdT);
+      var tdN=el("td","");
+      var b=el("b","",a.name||"—");
+      tdN.style.whiteSpace="nowrap";
+      tdN.appendChild(b); tr.appendChild(tdN);
+      var tdA=el("td","",a.action||"");
+      tdA.style.whiteSpace="nowrap";
+      tr.appendChild(tdA);
+      tr.appendChild(el("td","",a.target||""));
+      var tdD=el("td","muted",a.detail||"");
+      tdD.style.maxWidth="320px";
+      tr.appendChild(tdD);
+      tb.appendChild(tr);
+    });
+    table.appendChild(tb);
+    wrapEl.appendChild(table);
+    box.appendChild(wrapEl);
+  }
+  $("auditWho").addEventListener("change", renderAudit);
+
+  /* ---------- 登录记录 ---------- */
+  function refreshLogins(){
+    api("/api/admin/logins").then(function(j){
+      loginItems=j.items||[]; loginPeople=j.people||[];
+      loginTotal=j.total||0; loginFails=j.fails||0;
+      renderLogins();
+    }).catch(function(){ toast("刷新失败"); });
+  }
+  function uaShort(ua){
+    var s=String(ua||"");
+    var os = /Android/i.test(s)?"Android":/iPhone|iPad|iPod/i.test(s)?"iOS":
+             /Mac OS/i.test(s)?"Mac":/Windows/i.test(s)?"Windows":"其他";
+    var br = /Edg\//i.test(s)?"Edge":/OPR\//i.test(s)?"Opera":
+             /Chrome\//i.test(s)?"Chrome":/Firefox\//i.test(s)?"Firefox":
+             /Safari\//i.test(s)?"Safari":"浏览器";
+    return br+" / "+os;
+  }
+  function renderLogins(){
+    var box=$("logins"), pc=$("loginPeople");
+    if(!box || !pc) return;
+    $("loginStat").textContent = "共 " + loginTotal + " 次成功登录 / " + loginFails +
+                                 " 次失败，明细 " + loginItems.length + " 条";
+    pc.innerHTML="";
+    if(!loginPeople.length){ pc.appendChild(el("span","muted","还没有人登录过。")); }
+    loginPeople.forEach(function(p){
+      var t=String(p.last||"").replace("T"," ").slice(5,16);
+      var kinds=String(p.kinds||"").split(",").filter(Boolean).join("+");
+      pc.appendChild(el("span","chip on",
+        p.name + " · " + p.count + " 次 · " + (kinds||"前台") + " · 最近 " + t));
+    });
+    var f=$("loginFilter").value;
+    var list=loginItems.filter(function(a){
+      if(f==="成功") return a.result==="成功";
+      if(f==="失败") return String(a.result).indexOf("失败")===0;
+      if(f==="前台"||f==="后台") return a.kind===f;
+      return true;
+    });
+    if(!list.length){
+      box.className="muted";
+      box.textContent = loginItems.length ? "没有符合筛选条件的记录。" : "还没有登录记录。";
+      return;
+    }
+    box.className=""; box.innerHTML="";
+    var wrapEl=el("div","tablewrap"); wrapEl.style.maxHeight="360px";
+    var table=document.createElement("table");
+    var thead=document.createElement("thead"), hr=document.createElement("tr");
+    ["时间","花名","入口","结果","IP","设备"].forEach(function(t){ hr.appendChild(el("th","",t)); });
+    thead.appendChild(hr); table.appendChild(thead);
+    var tb=document.createElement("tbody");
+    list.forEach(function(a){
+      var tr=document.createElement("tr");
+      var tdT=el("td","muted",String(a.ts||"").replace("T"," ").slice(0,16));
+      tdT.style.whiteSpace="nowrap"; tr.appendChild(tdT);
+      var tdN=el("td",""); tdN.style.whiteSpace="nowrap";
+      tdN.appendChild(el("b","",a.name||"—")); tr.appendChild(tdN);
+      tr.appendChild(el("td","",a.kind||""));
+      var tdR=el("td","",a.result||"");
+      var ok=a.result==="成功";
+      tdR.style.color = ok ? "#1a8a55" :
+        (String(a.result).indexOf("失败")===0 ? "#c33b52" : "var(--muted)");
+      tdR.style.fontWeight = ok ? "600" : "";
+      tr.appendChild(tdR);
+      var tdI=el("td","muted",a.ip||"—"); tdI.style.whiteSpace="nowrap"; tr.appendChild(tdI);
+      var tdU=el("td","muted",uaShort(a.ua));
+      tdU.title=a.ua||""; tdU.style.maxWidth="150px"; tdU.style.overflow="hidden";
+      tdU.style.textOverflow="ellipsis"; tdU.style.whiteSpace="nowrap"; tr.appendChild(tdU);
+      tb.appendChild(tr);
+    });
+    table.appendChild(tb); wrapEl.appendChild(table); box.appendChild(wrapEl);
+  }
+  $("loginFilter").addEventListener("change", renderLogins);
+  $("refreshLogins").addEventListener("click", function(){ refreshLogins(); toast("已刷新"); });
+
+  /* ---------- 保存 ---------- */
+  function collect(){
+    var lb = {
+      genders: String($("genders").value||"").split(/[，,、\s]+/).map(function(x){ return x.trim(); }).filter(Boolean),
+      steps: String($("steps").value||"").split(/\n+/).map(function(x){ return x.trim(); }).filter(Boolean)
+    };
+    LABEL_IDS.forEach(function(k){ lb[k] = String($(k).value||"").trim(); });
+    MORE_LABELS.forEach(function(d){ lb[d[0]] = String($("lb_"+d[0]).value||"").trim(); });
+    var projects = allProjectNames();
+    return {
+      title: String($("title").value||"").trim(),
+      intro: String($("intro").value||"").trim(),
+      scenes: (cfg.scenes||[]).map(function(sc){
+        return { name: String(sc.name||"").trim(),
+                 projects: (sc.projects||[]).map(function(p){ return String(p||"").trim(); }).filter(Boolean) };
+      }),
+      cards: (cfg.cards||[]).map(function(c){
+        return { name:String(c.name||"").trim(), sub:String(c.sub||"").trim(), all:!!c.all,
+                 projects:(c.projects||[]).filter(function(p){ return projects.indexOf(p)>=0; }) };
+      }),
+      minis: (cfg.minis||[]).map(function(m){
+        return { name:String(m.name||"").trim(), type:String(m.type||"all") };
+      }),
+      labels: lb
+    };
+  }
+  $("save").addEventListener("click", function(){
+    var btn=$("save"); btn.disabled=true; $("saveState").textContent="保存中…";
+    var body = collect();
+    withRetry(function(){
+      return api("/api/admin/settings", { method:"POST", body: body });
+    }, 6, function(n, total){
+      $("saveState").textContent = "服务正在恢复，已自动重试 " + n + "/" + total + " 次…";
+    })
+      .then(function(j){
+        cfg=j.settings;
+        renderScenes(); renderCards(); renderMinis();
+        $("saveState").textContent = "已保存，前台刷新即生效";
+        toast("设置已保存");
+        refreshAudit();
+      })
+      .catch(function(err){
+        var m = String((err && err.message) || "");
+        $("saveState").textContent = retryableErr(err)
+          ? "暂时连不上服务，自动重试后仍未成功。请先别刷新页面，改动都还留在这里；服务恢复后再点一次「保存设置」即可。"
+          : ("保存失败："+m+"。改动还留在本页，请先别刷新。");
+        toast("保存失败，改动仍在本页");
+      })
+      .then(function(){ btn.disabled=false; });
+  });
+  $("reload").addEventListener("click", function(){ if(window.confirm("放弃未保存的修改？")) loadAll(); });
+  $("logout").addEventListener("click", function(){
+    api("/api/admin/logout", { method:"POST" }).then(function(){ location.reload(); });
+  });
+
+  /* ---------- 增删 ---------- */
+  $("addScene").addEventListener("click", function(){
+    (cfg.scenes=cfg.scenes||[]).push({ name:"", projects:[""] });
+    renderScenes();
+  });
+  $("addCard").addEventListener("click", function(){
+    (cfg.cards=cfg.cards||[]).push({ name:"", sub:"", all:false, projects:[] });
+    renderCards();
+  });
+  $("addMini").addEventListener("click", function(){
+    if((cfg.minis||[]).length>=6){ toast("最多 6 个指标"); return; }
+    (cfg.minis=cfg.minis||[]).push({ name:"", type:"all" });
+    renderMinis();
+  });
+
+  /* ---------- 启动 ---------- */
+  api("/api/admin/session").then(function(j){
+    if(j && j.authed){
+      $("gate").className="gate gate-hidden";
+      document.body.classList.remove("locked");
+      loadAll();
+    } else {
+      setTimeout(function(){ var i=$("gatePwd"); if(i) i.focus(); },60);
+    }
+  }).catch(function(){ setTimeout(function(){ var i=$("gatePwd"); if(i) i.focus(); },60); });
+})();
+</script>
+</body>
+</html>
