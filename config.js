@@ -10,5 +10,10 @@
  */
 window.SUPA_CONFIG = {
   url: "https://ffrfloxfoprsbsxfytbx.supabase.co",
-  anonKey: "sb_publishable_Y6clJ1ErPs-mp4324JGYHA_DhZR8f9W"
+  anonKey: "sb_publishable_Y6clJ1ErPs-mp4324JGYHA_DhZR8f9W",
+  /* 访问密码（前台进入用）与后台管理密码，与原版一致。
+     注意：静态托管下密码校验在浏览器端完成，仅起门禁作用，
+     数据安全边界等同于「链接发给谁谁能用」。 */
+  accessPassword: "rty888",
+  adminPassword: "rty333"
 };
