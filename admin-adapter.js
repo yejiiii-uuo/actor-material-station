@@ -160,18 +160,54 @@
       })
       .catch(function (e) { return jres({ error: String(e && e.message || e) }, 500); });
   }
+  /* ---------- 撤回（软删除，数据保留）/ 恢复 ---------- */
   function deleteRecord(rid) {
-    var who = "";
     return sb("/rest/v1/records?select=data&id=eq." + encodeURIComponent(rid))
-      .then(function (r) { return r.ok ? r.json() : []; })
-      .then(function (rows) { if (rows && rows.length) who = rows[0].data["演员名称"] || ""; })
-      .then(function () {
-        return sb("/rest/v1/records?id=eq." + encodeURIComponent(rid), { method: "DELETE" });
-      })
       .then(function (r) {
-        if (!r.ok && r.status !== 204) throw new Error("删除失败 HTTP " + r.status);
-        logRow("后台", adminName(), "", "删除素材", who, "删除记录及关联图片引用");
-        return jres({ ok: true });
+        if (!r.ok) throw new Error("读取记录失败 HTTP " + r.status);
+        return r.json();
+      })
+      .then(function (rows) {
+        if (!rows || !rows.length) return jres({ error: "记录不存在" }, 404);
+        var d = rows[0].data || {};
+        var actor = d["演员名称"] || "";
+        var proj = d["拍摄项目"] || "";
+        d._deleted = true;
+        d._deletedBy = adminName() || "管理员";
+        d._deletedAt = new Date().toISOString();
+        return sb("/rest/v1/records?id=eq." + encodeURIComponent(rid), {
+          method: "PATCH",
+          headers: { "Prefer": "return=minimal" },
+          body: JSON.stringify({ data: d })
+        }).then(function (r2) {
+          if (!r2.ok && r2.status !== 204) throw new Error("撤回失败 HTTP " + r2.status);
+          logRow("后台", adminName(), "", "撤回素材", actor, proj + " · 后台撤回（数据保留）");
+          return jres({ ok: true });
+        });
+      })
+      .catch(function (e) { return jres({ error: String(e && e.message || e) }, 500); });
+  }
+  function restoreRecord(rid) {
+    return sb("/rest/v1/records?select=data&id=eq." + encodeURIComponent(rid))
+      .then(function (r) {
+        if (!r.ok) throw new Error("读取记录失败 HTTP " + r.status);
+        return r.json();
+      })
+      .then(function (rows) {
+        if (!rows || !rows.length) return jres({ error: "记录不存在" }, 404);
+        var d = rows[0].data || {};
+        var actor = d["演员名称"] || "";
+        var proj = d["拍摄项目"] || "";
+        delete d._deleted; delete d._deletedBy; delete d._deletedAt;
+        return sb("/rest/v1/records?id=eq." + encodeURIComponent(rid), {
+          method: "PATCH",
+          headers: { "Prefer": "return=minimal" },
+          body: JSON.stringify({ data: d })
+        }).then(function (r2) {
+          if (!r2.ok && r2.status !== 204) throw new Error("恢复失败 HTTP " + r2.status);
+          logRow("后台", adminName(), "", "恢复素材", actor, proj + " · 已恢复，前台重新显示");
+          return jres({ ok: true });
+        });
       })
       .catch(function (e) { return jres({ error: String(e && e.message || e) }, 500); });
   }
@@ -240,6 +276,8 @@
       if (method === "POST") return saveSettings(init.body);
     }
     if (url === "/api/admin/records" && method === "GET") return fetchRecords();
+    var mr = /^\/api\/admin\/records\/([^\/]+)\/restore$/.exec(url);
+    if (mr && method === "POST") return restoreRecord(decodeURIComponent(mr[1]));
     var m = /^\/api\/admin\/records\/([^\/]+)$/.exec(url);
     if (m && method === "PATCH") return updateRecord(decodeURIComponent(m[1]), init.body);
     if (m && method === "DELETE") return deleteRecord(decodeURIComponent(m[1]));
