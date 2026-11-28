@@ -8,9 +8,11 @@
 
 ```
 ├── index.html              # 页面（原版前端 + 云数据库适配层）
-├── config.js               # Supabase 连接配置（需填写）
-├── supabase-adapter.js     # /api/* → Supabase REST 适配层
-├── supabase-setup.sql      # Supabase 初始化脚本（建表 + 原版看板配置 + 存储桶）
+├── admin.html              # 管理后台（原版后台 + 云数据库适配层）
+├── config.js               # Supabase 连接配置 + 访问/后台密码（需填写）
+├── supabase-adapter.js     # 前台 /api/* → Supabase REST 适配层
+├── admin-adapter.js        # 后台 /api/admin/* → Supabase REST 适配层
+├── supabase-setup.sql      # Supabase 初始化脚本（建表 + 原版看板配置 + 存储桶 + 日志表）
 ├── scripts/import_records.py  # 存量数据导入脚本（206 条 + 图片直链映射）
 └── data/
     ├── wb_imgmap.json      # 358 张图 → WorkBuddy 图床永久直链映射
@@ -55,13 +57,15 @@ https://<你的用户名>.github.io/<仓库名>/
 
 ## 日常使用
 
-- **进入页面**：填写花名即可（不再需要访问密码；数据安全由分享范围控制）；
+- **进入页面**：填写花名 + **访问密码 `rty888`**（与原版一致，可在 `config.js` 的 `accessPassword` 修改）；
+- **管理后台**：访问 `<网站地址>/admin.html`，花名 + **后台密码 `rty333`**（`config.js` 的 `adminPassword`）。可修改看板配置、修正/删除素材、查看操作日志与登录记录；
 - **提交素材**：页面表单操作与原版完全一致，新上传的图片存入 Supabase Storage；
-- **看板统计**：按演员去重实时统计，卡片规则与原版完全相同，可在 Supabase **Table Editor → settings** 里随时调整；
+- **看板统计**：按演员去重实时统计，卡片规则与原版完全相同，可在后台或 Supabase **Table Editor → settings** 里随时调整；
 - **导出备份**：页面上的「导出 CSV 备份」按钮在浏览器本地直接生成；
 - **灾备**：`data/` 目录保留了全部历史数据快照，数据库随时可重建。
 
 ## 安全说明
 
-- anon key 是公开密钥（等同于原应用的访问链接 + 团队共享密码模型），配合 RLS 策略只开放了 records 的读/写/删和 uploads 的读/写；
-- 如需更严格的权限（比如登录后才能删除），可以在 Supabase 里追加 Auth 相关策略。
+- anon key 是公开密钥（等同于原应用的访问链接 + 团队共享密码模型）；密码校验在浏览器端完成，仅起门禁作用——拿到链接和密码的人都能录入；
+- 如需更严格的权限（比如后台密码服务端校验、按人限权），可以后续接入 Supabase Auth；
+- 后台的「操作记录 / 登录记录」保存在 Supabase 的 `logs` 表，可在 Table Editor 里查看或清理。
