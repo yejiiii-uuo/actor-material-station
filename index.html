@@ -286,7 +286,7 @@
     </div>
     <span class="badge" id="hBadge">素材库 · 实时统计</span>
     <span class="who" id="whoBtn" title="点击切换花名">当前：<b id="whoName">—</b></span>
-    <a class="setbtn" id="setBtn" href="/admin" title="改标题文案、场景、选项，查看谁上传了">
+    <a class="setbtn" id="setBtn" href="admin.html" title="改标题文案、场景、选项，查看谁上传了">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>
       设置
     </a>
@@ -407,7 +407,7 @@
     <div class="empty" id="empty">还没有素材，先在上方「上传素材」里提交第一条吧。</div>
   </section>
 
-  <div class="foot"><span id="fTitle">演员素材收集台</span> · <span id="footTail">素材存放在本应用自带的数据库，一个访问密码即可录入与查看</span> · <a id="adminLink" href="/admin" style="color:#b0b4c8;text-decoration:none">设置</a></div>
+  <div class="foot"><span id="fTitle">演员素材收集台</span> · <span id="footTail">素材存放在本应用自带的数据库，一个访问密码即可录入与查看</span> · <a id="adminLink" href="admin.html" style="color:#b0b4c8;text-decoration:none">设置</a></div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -561,8 +561,8 @@
     setText("batchCancel",lb.btnBatchCancel); setText("hListHint",lb.hintList);
     setText("ruleHow",lb.ruleHow); setText("footTail",lb.footTail);
     setText("empty",lb.emptyList);
-    var al2=$("adminLink"); if(al2) al2.href = "/admin" + location.search;
-    var sb2=$("setBtn"); if(sb2) sb2.href = "/admin" + location.search;
+    var al2=$("adminLink"); if(al2) al2.href = "admin.html" + location.search;
+    var sb2=$("setBtn"); if(sb2) sb2.href = "admin.html" + location.search;
     var q=$("q"); if(q && lb.searchPlaceholder) q.placeholder=lb.searchPlaceholder;
     var nt=$("note"); if(nt && lb.notePlaceholder) nt.placeholder=lb.notePlaceholder;
     var bt=$("batchText"); if(bt && lb.batchPlaceholder) bt.placeholder=lb.batchPlaceholder;
