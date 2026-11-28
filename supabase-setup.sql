@@ -34,8 +34,11 @@ create table if not exists public.settings (
 alter table public.settings enable row level security;
 
 drop policy if exists "settings_select" on public.settings;
+drop policy if exists "settings_update" on public.settings;
 create policy "settings_select" on public.settings
   for select to anon, authenticated using (true);
+create policy "settings_update" on public.settings
+  for update to anon, authenticated using (true) with check (true);
 
 -- 3. 写入看板配置（按旧应用数据重建，可在 Supabase 表编辑器里随时改）
 insert into public.settings (id, data) values (
@@ -56,3 +59,34 @@ create policy "uploads_read" on storage.objects
   for select to anon, authenticated using (bucket_id = 'uploads');
 create policy "uploads_insert" on storage.objects
   for insert to anon, authenticated with check (bucket_id = 'uploads');
+
+-- 5. 日志表（后台的操作日志与登录记录）
+create table if not exists public.logs (
+  id uuid primary key default gen_random_uuid(),
+  ts timestamptz not null default now(),
+  kind text not null default '',
+  name text not null default '',
+  result text not null default '',
+  action text not null default '',
+  target text not null default '',
+  detail text not null default '',
+  ua text not null default '',
+  ip text not null default ''
+);
+
+alter table public.logs enable row level security;
+
+drop policy if exists "logs_select" on public.logs;
+drop policy if exists "logs_insert" on public.logs;
+
+create policy "logs_select" on public.logs
+  for select to anon, authenticated using (true);
+create policy "logs_insert" on public.logs
+  for insert to anon, authenticated with check (true);
+
+-- 6. 授权（新版 Supabase 需显式授权 anon 读写）
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.records to anon, authenticated;
+grant select, insert, update on public.settings to anon, authenticated;
+grant select, insert on public.logs to anon, authenticated;
+grant select, insert on storage.objects to anon, authenticated;
