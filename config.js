@@ -1,0 +1,14 @@
+/**
+ * 演员素材收集台 —— 云数据库配置
+ *
+ * 1. 注册 Supabase（免费）：https://supabase.com
+ * 2. 新建项目后，进入 Project Settings → API，拿到：
+ *    - Project URL   → 填到 url
+ *    - anon public key → 填到 anonKey
+ * 3. 先在 Supabase 的 SQL Editor 里执行 supabase-setup.sql
+ * 4. 把下面两个值填好，部署即生效（GitHub Pages / 任意静态托管）
+ */
+window.SUPA_CONFIG = {
+  url: "__SUPABASE_URL__",
+  anonKey: "__SUPABASE_ANON_KEY__"
+};
