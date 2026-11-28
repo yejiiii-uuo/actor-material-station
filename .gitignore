@@ -1,0 +1,5 @@
+# 本地测试文件
+server.log
+*.log
+old_images/
+.DS_Store
