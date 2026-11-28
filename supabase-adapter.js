@@ -11,6 +11,7 @@
   var SB_URL = CFG ? String(CFG.url).replace(/\/+$/, "") : "";
   var SB_KEY = CFG ? CFG.anonKey : "";
   var NAME_KEY = "actor_my_name_v1";
+  var GATE_OK_KEY = "actor_gate_ok_v1";
   var _fetch = window.fetch.bind(window);
   var lastRecords = [];
 
@@ -151,10 +152,50 @@
       .catch(function (e) { return jres({ error: String(e && e.message || e) }, 500); });
   }
 
-  /* ---------- 会话与花名 ---------- */
+  /* ---------- 会话、花名与访问密码 ---------- */
+  function gateOk() {
+    try { return localStorage.getItem(GATE_OK_KEY) === "1"; } catch (e) { return false; }
+  }
+  function ls(k, v) {
+    try { if (v === undefined) return localStorage.getItem(k) || ""; localStorage.setItem(k, v); } catch (e) {}
+    return "";
+  }
+  /* 登录/操作日志写入 Supabase logs 表（失败不影响主流程） */
+  function logRow(kind, name, result, action, target, detail) {
+    if (!CFG) return;
+    try {
+      sb("/rest/v1/logs", {
+        method: "POST",
+        headers: { "Prefer": "return=minimal" },
+        body: JSON.stringify({
+          kind: kind || "", name: name || "", result: result || "",
+          action: action || "", target: target || "", detail: detail || "",
+          ua: navigator.userAgent || ""
+        })
+      }).catch(function () {});
+    } catch (e) {}
+  }
   function getSession() {
+    if (!gateOk()) return jres({ authed: false });
     var n = myName();
     return jres(n ? { authed: true, name: n } : { authed: true });
+  }
+  function postLogin(body) {
+    var p = {};
+    try { p = JSON.parse(body || "{}"); } catch (e) {}
+    var name = String(p.name || "").trim().slice(0, 20);
+    var pwd = String(p.password || "").trim();
+    if (!name) return jres({ error: "请先填写你的花名" }, 400);
+    if (!pwd) return jres({ error: "请先输入访问密码" }, 400);
+    var expect = String((window.SUPA_CONFIG && window.SUPA_CONFIG.accessPassword) || "");
+    if (pwd !== expect) {
+      logRow("前台", name, "失败·密码错误");
+      return jres({ error: "密码不对" }, 401);
+    }
+    ls(GATE_OK_KEY, "1");
+    ls(NAME_KEY, name);
+    logRow("前台", name, "成功");
+    return jres({ ok: true, name: name });
   }
   function postProfile(body) {
     var p = {};
@@ -162,7 +203,7 @@
     var n = String(p.name || "").trim();
     if (!n) return jres({ error: "请填写花名" }, 400);
     n = n.slice(0, 20);
-    try { localStorage.setItem(NAME_KEY, n); } catch (e) {}
+    ls(NAME_KEY, n);
     return jres({ ok: true, name: n });
   }
 
@@ -223,6 +264,7 @@
     if (url === "/api/upload" && method === "POST") return uploadFile(init.body);
     if (url === "/api/settings" && method === "GET") return getSettings();
     if (url === "/api/session" && method === "GET") return getSession();
+    if (url === "/api/login" && method === "POST") return postLogin(init.body);
     if (url === "/api/profile" && method === "POST") return postProfile(init.body);
     if (url.indexOf("/api/export.csv") >= 0) return exportCsv();
     if (url === "/healthz") return jres({ ok: true });
