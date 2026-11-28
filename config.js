@@ -9,6 +9,6 @@
  * 4. 把下面两个值填好，部署即生效（GitHub Pages / 任意静态托管）
  */
 window.SUPA_CONFIG = {
-  url: "__SUPABASE_URL__",
-  anonKey: "__SUPABASE_ANON_KEY__"
+  url: "https://ffrfloxfoprsbsxfytbx.supabase.co",
+  anonKey: "sb_publishable_Y6clJ1ErPs-mp4324JGYHA_DhZR8f9W"
 };
