@@ -640,7 +640,12 @@
 
       var tdO=document.createElement("td");
       tdO.className="muted";
-      tdO.textContent=r["录入人"]||"—";
+      if(r._deleted){
+        tdO.textContent="🚫 已撤 · "+(r._deletedBy||"—")+" · "+String(r._deletedAt||"").slice(0,10);
+        tdO.style.color="#c33b52"; tdO.style.fontWeight="600";
+      } else {
+        tdO.textContent=r["录入人"]||"—";
+      }
       tr.appendChild(tdO);
 
       var tdT=document.createElement("td");
@@ -668,14 +673,34 @@
         }).catch(function(err){ toast("保存失败："+err.message); })
           .then(function(){ saveB.disabled=false; });
       };
-      var delB=el("button","btn danger mini","删"); delB.type="button";
-      delB.onclick=function(){
-        if(!window.confirm("删除「"+(r["演员名称"]||"")+"」的这条素材？图片会一起删掉。")) return;
-        api("/api/admin/records/"+encodeURIComponent(r._id), { method:"DELETE" })
-          .then(function(){ toast("已删除"); records=records.filter(function(x){ return x._id!==r._id; }); renderRecords(); refreshAudit(); })
-          .catch(function(err){ toast("删除失败："+err.message); });
-      };
-      bs.appendChild(saveB); bs.appendChild(delB);
+      if(r._deleted){
+        var resB=el("button","btn mini","恢复"); resB.type="button";
+        resB.onclick=function(){
+          resB.disabled=true;
+          api("/api/admin/records/"+encodeURIComponent(r._id)+"/restore", { method:"POST" })
+            .then(function(){ toast("已恢复，前台将重新显示"); r._deleted=false; delete r._deletedBy; delete r._deletedAt; renderRecords(); refreshAudit(); })
+            .catch(function(err){ toast("恢复失败："+err.message); })
+            .then(function(){ resB.disabled=false; });
+        };
+        bs.appendChild(resB);
+      } else {
+        var delB=el("button","btn danger mini","撤回"); delB.type="button";
+        delB.onclick=function(){
+          if(!window.confirm("撤回「"+(r["演员名称"]||"")+"」的这条素材？\n数据会保留，前台不再显示，可在操作记录里看到是谁撤的。")) return;
+          delB.disabled=true;
+          api("/api/admin/records/"+encodeURIComponent(r._id), { method:"DELETE" })
+            .then(function(){
+              toast("已撤回（数据保留）");
+              r._deleted=true; r._deletedBy=localStorage.getItem("actor_admin_name_v1")||"管理员";
+              r._deletedAt=new Date().toISOString();
+              renderRecords(); refreshAudit();
+            })
+            .catch(function(err){ toast("撤回失败："+err.message); })
+            .then(function(){ delB.disabled=false; });
+        };
+        bs.appendChild(delB);
+      }
+      bs.appendChild(saveB);
       tdX.appendChild(bs); tr.appendChild(tdX);
       tbody.appendChild(tr);
     });
