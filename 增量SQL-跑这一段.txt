@@ -1,0 +1,32 @@
+【用完即可删除本文件】
+打开 Supabase SQL 编辑器（左侧 >_ 图标 → New query），
+把下面整段复制粘贴进去，点 Run，看到 Success 即完成。
+（后台保存设置和日志记录需要这一步，跑一次就好）
+
+---------- 复制下面这段 ----------
+
+create table if not exists public.logs (
+  id uuid primary key default gen_random_uuid(),
+  ts timestamptz not null default now(),
+  kind text not null default '',
+  name text not null default '',
+  result text not null default '',
+  action text not null default '',
+  target text not null default '',
+  detail text not null default '',
+  ua text not null default '',
+  ip text not null default ''
+);
+alter table public.logs enable row level security;
+drop policy if exists "logs_select" on public.logs;
+drop policy if exists "logs_insert" on public.logs;
+create policy "logs_select" on public.logs
+  for select to anon, authenticated using (true);
+create policy "logs_insert" on public.logs
+  for insert to anon, authenticated with check (true);
+grant usage on schema public to anon, authenticated;
+grant select, insert on public.logs to anon, authenticated;
+grant update on public.settings to anon, authenticated;
+drop policy if exists "settings_update" on public.settings;
+create policy "settings_update" on public.settings
+  for update to anon, authenticated using (true) with check (true);
